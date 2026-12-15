@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
+import JarPage from './JarPage'
+import Gist from './Gist'
 
 export default function App() {
   const [session, setSession] = useState(null)
-  const [status, setStatus] = useState(null)
   const [loading, setLoading] = useState(true)
 
   // Track the login session
@@ -20,43 +21,31 @@ export default function App() {
     return () => subscription.unsubscribe()
   }, [])
 
-  // Once signed in, ask the database for the jar status (no note text, ever)
-  useEffect(() => {
-    if (!session) return
-    supabase.rpc('jar_status').then(({ data, error }) => {
-      if (error) console.error(error)
-      else setStatus(data)
-    })
-  }, [session])
-
   const signInWithGoogle = () =>
     supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: window.location.origin },
     })
 
-  const signOut = async () => {
-    await supabase.auth.signOut()
-    setStatus(null)
-  }
-
-  if (loading) return <p>Loading...</p>
-
-  if (!session) {
+  if (loading) {
     return (
-      <main>
-        <h1>Memory Jar</h1>
-        <button onClick={signInWithGoogle}>Continue with Google</button>
+      <main className="page">
+        <p className="sub">Loading...</p>
       </main>
     )
   }
 
-  return (
-    <main>
-      <h1>Memory Jar</h1>
-      <p>Signed in as {session.user.email}</p>
-      <pre>{JSON.stringify(status, null, 2)}</pre>
-      <button onClick={signOut}>Sign out</button>
-    </main>
-  )
+  if (!session) {
+    return (
+      <main className="page">
+        <h1>Memory Jar</h1>
+        <Gist />
+        <button className="primary" onClick={signInWithGoogle}>
+          Continue with Google
+        </button>
+      </main>
+    )
+  }
+
+  return <JarPage key={session.user.id} />
 }
