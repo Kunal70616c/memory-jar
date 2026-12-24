@@ -10,7 +10,7 @@
 -- ---------------------------------------------------------------------
 create table public.jar_config (
   id         boolean primary key default true check (id),   -- forces a single row
-  start_date date        not null default date '2027-01-04', -- Monday of week 1
+  start_date date        not null default date '2027-01-01', -- first day of week 1 (weeks run Fri to Thu)
   reveal_at  timestamptz not null default timestamptz '2027-12-31 20:00:00+05:30',
   tz         text        not null default 'Asia/Kolkata'     -- week boundaries use this timezone
 );

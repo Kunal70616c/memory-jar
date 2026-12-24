@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
 import JarPage from './JarPage'
 import Gist from './Gist'
+import Countdown from './Countdown'
+import { START_AT } from './config'
 
 export default function App() {
   const [session, setSession] = useState(null)
@@ -40,6 +42,7 @@ export default function App() {
       <main className="page">
         <h1>Memory Jar</h1>
         <Gist />
+        <Countdown label="The jar opens in" target={START_AT} hideWhenDone />
         <button className="primary" onClick={signInWithGoogle}>
           Continue with Google
         </button>
