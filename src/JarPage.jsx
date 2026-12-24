@@ -3,6 +3,8 @@ import { supabase } from './lib/supabase'
 import Jar from './Jar'
 import Gist from './Gist'
 import Reveal from './Reveal'
+import Countdown from './Countdown'
+import { START_AT } from './config'
 
 const MAX_LENGTH = 500
 const BREAK_MS = 2800
@@ -24,6 +26,12 @@ export default function JarPage() {
       else setStatus(data)
     })
   }, [])
+
+  // Ask the server again (used when the countdown reaches zero)
+  const refreshStatus = () =>
+    fetchStatus().then(({ data }) => {
+      if (data) setStatus(data)
+    })
 
   const submit = async (e) => {
     e.preventDefault()
@@ -115,7 +123,18 @@ export default function JarPage() {
         </>
       )
   } else if (week < 1) {
-    body = <p className="sub">The jar opens on Monday, 4 January 2027.</p>
+    body = (
+      <>
+        <Countdown
+          label="The jar opens in"
+          target={status.start_at ?? START_AT}
+          onElapsed={refreshStatus}
+        />
+        <p className="sub">
+          Friday, 1 January 2027. Come back then and add your first memory.
+        </p>
+      </>
+    )
   } else if (week > 52) {
     body = <p className="sub">The year is over. The jar opens soon.</p>
   } else if (dropping) {
