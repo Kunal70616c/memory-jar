@@ -375,3 +375,194 @@ button {
     transition: none;
   }
 }
+
+/* ---------- breaking the jar ---------- */
+.page > .jar.breaking {
+  animation: shake 0.7s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  15% { translate: -5px 0; rotate: -2.5deg; }
+  30% { translate: 5px 0; rotate: 2.5deg; }
+  45% { translate: -6px 0; rotate: -3deg; }
+  60% { translate: 6px 0; rotate: 3deg; }
+  75% { translate: -3px 0; rotate: -1.5deg; }
+}
+
+/* the glass disappears the instant it shatters */
+.vanish {
+  animation: vanish 0.01s linear 0.72s forwards;
+}
+
+@keyframes vanish {
+  to { opacity: 0; }
+}
+
+/* shards, slips and the label all fly out, then fall */
+.debris {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: debris 1.4s linear 0.72s forwards;
+}
+
+.shard {
+  opacity: 0;
+}
+
+@keyframes debris {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+    animation-timing-function: ease-out;
+  }
+  35% {
+    transform: translate(calc(var(--dx) * 0.8), calc(var(--dy) * 0.15)) rotate(calc(var(--rot) * 0.4));
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+.lid.fly {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lidfly 1.1s ease-in 0.72s forwards;
+}
+
+@keyframes lidfly {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(50px, -80px) rotate(40deg); opacity: 0; }
+}
+
+/* ---------- the reveal: every note, back on the table ---------- */
+.reveal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  padding: 52px 20px 60px;
+  text-align: center;
+}
+
+.reveal > :not(.notes) {
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+
+.notes {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  width: min(1000px, 100%);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 34px 26px;
+}
+
+.memory {
+  position: relative;
+  padding: 32px 22px 16px;
+  background: var(--paper-light);
+  border: 1px solid rgba(58, 44, 32, 0.08);
+  border-radius: 4px;
+  rotate: var(--tilt);
+  text-align: left;
+  box-shadow:
+    0 1px 1px rgba(58, 44, 32, 0.12),
+    0 14px 26px -10px rgba(58, 44, 32, 0.35);
+  animation: unfold 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) var(--delay) backwards;
+  transition: rotate 0.3s ease, translate 0.3s ease, box-shadow 0.3s ease;
+}
+
+.memory:hover {
+  rotate: 0deg;
+  translate: 0 -4px;
+  box-shadow:
+    0 1px 1px rgba(58, 44, 32, 0.12),
+    0 22px 34px -10px rgba(58, 44, 32, 0.4);
+}
+
+.memory::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 84px;
+  height: 24px;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: color-mix(in srgb, var(--tint) 78%, transparent);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.memory-week {
+  color: var(--accent);
+  font-family: var(--hand);
+  font-size: 1.35rem;
+}
+
+.memory p {
+  margin: 4px 0 12px;
+  color: var(--pen);
+  font-family: var(--hand);
+  font-size: 1.5rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.memory time {
+  display: block;
+  color: var(--muted);
+  font-family: var(--hand);
+  font-size: 1.1rem;
+  text-align: right;
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    translate: 0 30px;
+    scale: 0.92;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page > .jar.breaking,
+  .vanish,
+  .debris,
+  .lid.fly,
+  .reveal > :not(.notes),
+  .memory {
+    animation: none;
+  }
+  .memory {
+    transition: none;
+  }
+}
+
+/* privacy / terms links */
+.legal {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--hand);
+  font-size: 1.15rem;
+}
+
+.legal a {
+  color: var(--muted);
+  text-underline-offset: 3px;
+}
+
+.legal a:hover {
+  color: var(--accent);
+}
