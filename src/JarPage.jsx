@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabase'
 import Jar from './Jar'
 import Gist from './Gist'
+import Reveal from './Reveal'
 
 const MAX_LENGTH = 500
+const BREAK_MS = 2800
 const fetchStatus = () => supabase.rpc('jar_status')
 
 export default function JarPage() {
@@ -12,6 +14,8 @@ export default function JarPage() {
   const [saving, setSaving] = useState(false)
   const [dropping, setDropping] = useState(false)
   const [error, setError] = useState('')
+  const [phase, setPhase] = useState('sealed') // sealed | breaking | open
+  const [notes, setNotes] = useState([])
 
   // Load the jar status (counts and flags only, never note text)
   useEffect(() => {
@@ -55,12 +59,36 @@ export default function JarPage() {
     }, 1700)
   }
 
+  // Only works once the reveal date has passed: the database refuses before that
+  const breakJar = async () => {
+    if (phase !== 'sealed') return
+    setPhase('breaking')
+    setError('')
+
+    const [{ data, error }] = await Promise.all([
+      supabase.from('notes').select('week, content, created_at').order('week'),
+      new Promise((resolve) => setTimeout(resolve, BREAK_MS)),
+    ])
+
+    if (error) {
+      setError('The jar would not open. Try again.')
+      setPhase('sealed')
+      return
+    }
+    setNotes(data)
+    setPhase('open')
+  }
+
   if (!status) {
     return (
       <main className="page">
         <p className="sub">{error || 'Loading...'}</p>
       </main>
     )
+  }
+
+  if (phase === 'open') {
+    return <Reveal notes={notes} onSignOut={() => supabase.auth.signOut()} />
   }
 
   const {
@@ -73,7 +101,19 @@ export default function JarPage() {
 
   let body
   if (revealed) {
-    body = <p className="sub">The jar is ready. Breaking it comes next.</p>
+    body =
+      phase === 'breaking' ? (
+        <p className="sub">Careful. Glass.</p>
+      ) : (
+        <>
+          <p className="sub">
+            It's the end of the year. Your jar is full of things you'd already forgotten.
+          </p>
+          <button className="primary" onClick={breakJar}>
+            Break the jar
+          </button>
+        </>
+      )
   } else if (week < 1) {
     body = <p className="sub">The jar opens on Monday, 4 January 2027.</p>
   } else if (week > 52) {
@@ -121,7 +161,7 @@ export default function JarPage() {
           Week {week} of 52 · {count} in the jar
         </span>
       )}
-      <Jar count={count} dropping={dropping} />
+      <Jar count={count} dropping={dropping} breaking={phase === 'breaking'} />
       {body}
       <Gist />
       {error && <p className="error">{error}</p>}

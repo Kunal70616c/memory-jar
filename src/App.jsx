@@ -43,6 +43,9 @@ export default function App() {
         <button className="primary" onClick={signInWithGoogle}>
           Continue with Google
         </button>
+        <p className="legal">
+          <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a>
+        </p>
       </main>
     )
   }
